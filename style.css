@@ -84,7 +84,7 @@ body{
 	left: 50%;
 	transform: translateX(-50%);
 	width: calc(100% - 24px); /* inset slightly from rounded corners */
-	height: 16px;
+	height: 12px;
 	border-radius: 999px;
 }
 .title::before{
@@ -272,6 +272,12 @@ button#shuffle{background: linear-gradient(180deg,#d65a51,#b93f36); color:#fffff
 /* ensure a clear gap between badges and the description */
 .info .meta{margin-bottom:20px}
 .status{margin-top:12px;color:var(--muted)}
+
+/* TMDB acknowledgment footer */
+.ack{margin-top:48px;padding:18px 0 40px;color:var(--muted);display:flex;justify-content:center}
+.ack-inner{display:flex;align-items:center;gap:12px;max-width:920px;padding:0 20px}
+.tmdb-logo{width:84px;height:auto;opacity:0.95}
+.ack-text{font-size:13px;line-height:1.3;margin:0;color:var(--muted)}
 
 @media (max-width:640px){
 	.movie-card{flex-direction:column;align-items:center}
