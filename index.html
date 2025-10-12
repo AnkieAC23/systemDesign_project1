@@ -8,7 +8,71 @@
 	<link rel="stylesheet" href="style.css">
 </head>
 <body>
-	<h1></h1>
+	<main class="container">
+		<h1>Random Movie Generator</h1>
+
+		<section class="controls">
+			<div class="control-row">
+				<label for="genre">Genre</label>
+				<select id="genre"><option value="">Any</option></select>
+			</div>
+
+			<div class="control-row">
+				<label for="year">Release Year</label>
+				<input id="year" type="number" min="1900" max="2099" placeholder="e.g. 2020">
+			</div>
+
+			<div class="control-row">
+				<label for="language">Language</label>
+				<select id="language">
+					<option value="">Any</option>
+					<option value="en">English</option>
+					<option value="es">Spanish</option>
+					<option value="fr">French</option>
+					<option value="de">German</option>
+					<option value="ja">Japanese</option>
+					<option value="hi">Hindi</option>
+				</select>
+			</div>
+
+			<div class="control-row">
+				<label for="region">Region</label>
+				<select id="region">
+					<option value="">Any</option>
+					<option value="US">United States</option>
+					<option value="GB">United Kingdom</option>
+					<option value="FR">France</option>
+					<option value="DE">Germany</option>
+					<option value="IN">India</option>
+					<option value="JP">Japan</option>
+					<option value="CA">Canada</option>
+					<option value="AU">Australia</option>
+				</select>
+			</div>
+
+			<div class="control-row checkbox-row">
+				<label for="adult">Include Adult</label>
+				<input id="adult" type="checkbox">
+			</div>
+
+			<div class="buttons">
+				<button id="apply">Apply Filters</button>
+				<button id="shuffle">Shuffle</button>
+			</div>
+		</section>
+
+		<section id="movie" class="movie-card hidden">
+			<div class="poster"><img id="poster" alt="poster"></div>
+			<div class="info">
+				<h2 id="title"></h2>
+				<p id="overview"></p>
+				<p class="meta" id="meta"></p>
+			</div>
+		</section>
+
+		<p id="status" class="status"></p>
+	</main>
+
 	<script src="script.js"></script>
 </body>
 </html>
