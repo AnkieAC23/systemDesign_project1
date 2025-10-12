@@ -1,4 +1,10 @@
-const options = { method: 'GET', headers: { accept: 'application/json' } };
+// client-side fetch options (no Authorization header) — API requests are proxied through the server
+const options = {
+  method: 'GET',
+  headers: {
+    accept: 'application/json'
+  }
+};
 
 // Elements
 const genreSelect = document.getElementById('genre');
@@ -32,7 +38,7 @@ function setStatus(msg){
 async function fetchGenres(){
   setStatus('Loading genres...');
   try{
-    const res = await fetch('/api/genre/movie/list?language=en-US', options);
+  const res = await fetch('/api/genres', options);
     const data = await res.json();
     populateGenres(data.genres || []);
     setStatus('');
@@ -119,8 +125,8 @@ function populateDecades(){
 
 async function fetchLanguages(){
   try{
-  const res = await fetch('/api/configuration/languages', options);
-  const data = await res.json();
+  const res = await fetch('/api/languages', options);
+    const data = await res.json();
     populateLanguages(data || []);
   }catch(e){
     console.error('Failed to fetch languages', e);
@@ -164,8 +170,8 @@ function populateLanguages(list){
 
 async function fetchCountries(){
   try{
-  const res = await fetch('/api/configuration/countries', options);
-  const data = await res.json();
+  const res = await fetch('/api/countries', options);
+    const data = await res.json();
     populateCountries(data || []);
   }catch(e){
     console.error('Failed to fetch countries', e);
@@ -222,7 +228,8 @@ function populateCountries(list){
 }
 
 function buildDiscoverUrl(page=1){
-  const base = 'https://api.themoviedb.org/3/discover/movie';
+  // proxy to server-side discover endpoint
+  const base = '/api/discover';
   const params = new URLSearchParams();
   params.set('page', page);
   params.set('sort_by', 'popularity.desc');
@@ -255,9 +262,7 @@ function buildDiscoverUrl(page=1){
 async function fetchMovies(page=1){
   setStatus('Searching movies...');
   try{
-  // replace themoviedb direct fetch with our proxy discover endpoint
-  const base = '/api/discover/movie';
-  const url = `${base}?${new URLSearchParams(new URL(buildDiscoverUrl(page)).searchParams)}`;
+  const url = buildDiscoverUrl(page);
   const res = await fetch(url, options);
     const data = await res.json();
     // If a strict production-country filter is requested, double-check results
@@ -265,7 +270,7 @@ async function fetchMovies(page=1){
     if(regionCode && data && data.results && data.results.length>0){
       // check details for top results (limit to avoid many calls)
       const limit = Math.min(data.results.length, 20);
-        const checks = data.results.slice(0, limit).map(r =>
+      const checks = data.results.slice(0, limit).map(r =>
         fetch(`/api/movie/${r.id}`, options)
           .then(resp => resp.json())
           .then(details => ({result: r, details}))

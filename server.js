@@ -1,48 +1,83 @@
 require('dotenv').config();
 const express = require('express');
 const fetch = require('node-fetch');
-const cors = require('cors');
 const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Serve static client files
-app.use(express.static(path.join(__dirname)));
-app.use(cors());
-
 const TMDB_BASE = 'https://api.themoviedb.org/3';
-const AUTH = process.env.TMDB_BEARER || '';
-
-if(!AUTH){
-  console.warn('TMDB_BEARER not set in environment; proxy requests will fail until it is configured.');
+const TOKEN = process.env.TMDB_TOKEN;
+if(!TOKEN){
+  console.warn('Warning: TMDB_TOKEN is not set. Proxy requests will fail until you add it to .env');
 }
 
-// Proxy helper
-async function proxyFetch(req, res, targetPath){
+app.use(express.static(path.join(__dirname)));
+
+function tmdbFetch(pathname, reqQuery = ''){
+  const originalUrl = `${TMDB_BASE}${pathname}${reqQuery}`;
+  // route outgoing request through corsproxy
+  const url = `https://corsproxy.io/?url=${encodeURIComponent(originalUrl)}`;
+  return fetch(url, {
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${TOKEN || ''}`
+    }
+  });
+}
+
+app.get('/api/genres', async (req, res) => {
   try{
-    const url = `${TMDB_BASE}${targetPath}${req.url.includes('?') ? '' : req.url}`;
-    const upstream = await fetch(url, {
-      method: 'GET',
-      headers: {
-        accept: 'application/json',
-        Authorization: `Bearer ${AUTH}`
-      }
-    });
-    const body = await upstream.text();
-    res.status(upstream.status);
-    res.send(body);
-  }catch(err){
-    console.error('Proxy error', err);
-    res.status(502).json({error:'Bad upstream response'});
+    const r = await tmdbFetch('/genre/movie/list', '?language=en-US');
+    const json = await r.json();
+    res.json(json);
+  }catch(e){
+    res.status(500).json({error: 'failed to proxy genres'});
   }
-}
+});
 
-// Proxy routes for the TMDB endpoints used by the client
-app.get('/api/genre/movie/list', (req,res)=> proxyFetch(req,res,'/genre/movie/list'));
-app.get('/api/configuration/languages', (req,res)=> proxyFetch(req,res,'/configuration/languages'));
-app.get('/api/configuration/countries', (req,res)=> proxyFetch(req,res,'/configuration/countries'));
-app.get('/api/discover/movie', (req,res)=> proxyFetch(req,res,'/discover/movie'));
-app.get('/api/movie/:id', (req,res)=> proxyFetch(req,res,`/movie/${req.params.id}`));
+app.get('/api/languages', async (req, res) => {
+  try{
+    const r = await tmdbFetch('/configuration/languages');
+    const json = await r.json();
+    res.json(json);
+  }catch(e){
+    res.status(500).json({error: 'failed to proxy languages'});
+  }
+});
 
-app.listen(PORT, ()=> console.log(`Server listening on http://localhost:${PORT}`));
+app.get('/api/countries', async (req, res) => {
+  try{
+    const r = await tmdbFetch('/configuration/countries');
+    const json = await r.json();
+    res.json(json);
+  }catch(e){
+    res.status(500).json({error: 'failed to proxy countries'});
+  }
+});
+
+// generic discover proxy; forwards querystring as-is
+app.get('/api/discover', async (req, res) => {
+  try{
+    const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+    const r = await tmdbFetch('/discover/movie', qs);
+    const json = await r.json();
+    res.json(json);
+  }catch(e){
+    res.status(500).json({error: 'failed to proxy discover'});
+  }
+});
+
+app.get('/api/movie/:id', async (req, res) => {
+  try{
+    const r = await tmdbFetch(`/movie/${req.params.id}`);
+    const json = await r.json();
+    res.json(json);
+  }catch(e){
+    res.status(500).json({error: 'failed to proxy movie details'});
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`Proxy server listening on http://localhost:${PORT}`);
+});
