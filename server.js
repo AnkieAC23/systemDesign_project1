@@ -15,9 +15,7 @@ if(!TOKEN){
 app.use(express.static(path.join(__dirname)));
 
 function tmdbFetch(pathname, reqQuery = ''){
-  const originalUrl = `${TMDB_BASE}${pathname}${reqQuery}`;
-  // route outgoing request through corsproxy
-  const url = `https://corsproxy.io/?url=${encodeURIComponent(originalUrl)}`;
+  const url = `${TMDB_BASE}${pathname}${reqQuery}`;
   return fetch(url, {
     headers: {
       Accept: 'application/json',

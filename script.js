@@ -38,14 +38,8 @@ function setStatus(msg){
 async function fetchGenres(){
   setStatus('Loading genres...');
   try{
-    const res = await fetch('/api/genres', options);
-    let data;
-    try{ data = await res.json(); }catch(err){
-      const text = await res.text().catch(()=>'<no body>');
-      console.error('Genres endpoint returned non-JSON:', res.status, text);
-      setStatus('Failed to load genres (bad response)');
-      return;
-    }
+  const res = await fetch('/api/genres', options);
+    const data = await res.json();
     populateGenres(data.genres || []);
     setStatus('');
   }catch(e){
@@ -131,14 +125,8 @@ function populateDecades(){
 
 async function fetchLanguages(){
   try{
-    const res = await fetch('/api/languages', options);
-    let data;
-    try{ data = await res.json(); }catch(err){
-      const text = await res.text().catch(()=>'<no body>');
-      console.error('Languages endpoint returned non-JSON:', res.status, text);
-      setStatus('Failed to load languages (bad response)');
-      return;
-    }
+  const res = await fetch('/api/languages', options);
+    const data = await res.json();
     populateLanguages(data || []);
   }catch(e){
     console.error('Failed to fetch languages', e);
@@ -182,14 +170,8 @@ function populateLanguages(list){
 
 async function fetchCountries(){
   try{
-    const res = await fetch('/api/countries', options);
-    let data;
-    try{ data = await res.json(); }catch(err){
-      const text = await res.text().catch(()=>'<no body>');
-      console.error('Countries endpoint returned non-JSON:', res.status, text);
-      setStatus('Failed to load countries (bad response)');
-      return;
-    }
+  const res = await fetch('/api/countries', options);
+    const data = await res.json();
     populateCountries(data || []);
   }catch(e){
     console.error('Failed to fetch countries', e);
