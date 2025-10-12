@@ -1,20 +1,22 @@
-const fetch = require('node-fetch');
-
-module.exports = async (req, res) => {
-  const token = process.env.TMDB_TOKEN || '';
+export default async function handler(req, res) {
   try {
-    const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
-    const r = await fetch(`https://api.themoviedb.org/3/discover/movie${qs}`, {
-      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` }
+    const token = process.env.TMDB_TOKEN;
+
+    // Grab query parameters from frontend request
+    const queryString = req.url.split('?')[1] || '';
+    const tmdbUrl = `https://api.themoviedb.org/3/discover/movie?${queryString}`;
+
+    const response = await fetch(tmdbUrl, {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
     });
-    const json = await r.json();
-    res.setHeader('Content-Type', 'application/json');
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    if(req.query.debug === '1'){
-      return res.status(200).json({ proxiedStatus: r.status, proxiedOk: r.ok, total_results: json.total_results || 0, sample: Array.isArray(json.results)? json.results.slice(0,5): json });
-    }
-    res.status(r.status || 200).send(JSON.stringify(json));
+
+    const data = await response.json();
+    res.status(response.status).json(data);
   } catch (err) {
-    res.status(500).json({ error: 'failed to proxy discover', detail: err.message });
+    console.error('Error fetching discover results:', err);
+    res.status(500).json({ error: 'Failed to discover movies', detail: err.message });
   }
-};
+}

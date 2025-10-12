@@ -1,20 +1,33 @@
-const fetch = require('node-fetch');
-
-module.exports = async (req, res) => {
-  const token = process.env.TMDB_TOKEN || '';
+export default async function handler(req, res) {
   try {
-    const r = await fetch('https://api.themoviedb.org/3/genre/movie/list?language=en-US', {
-      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` }
-    });
-    const json = await r.json();
-    res.setHeader('Content-Type', 'application/json');
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    if(req.query.debug === '1'){
-      // return minimal debug info to help diagnose deploy env
-      return res.status(200).json({ proxiedStatus: r.status, proxiedOk: r.ok, sample: Array.isArray(json.genres)? json.genres.slice(0,5): json });
+    const token = process.env.TMDB_TOKEN;
+
+    if (!token) {
+      return res.status(500).json({ error: 'Missing TMDB_TOKEN environment variable' });
     }
-    res.status(r.status || 200).send(JSON.stringify(json));
+
+    const response = await fetch('https://api.themoviedb.org/3/genre/movie/list?language=en-US', {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await response.json();
+
+    // Debug mode
+    if (req.query.debug === '1') {
+      return res.status(200).json({
+        proxiedStatus: response.status,
+        proxiedOk: response.ok,
+        sample: Array.isArray(data.genres) ? data.genres.slice(0, 5) : data,
+      });
+    }
+
+    res.status(response.status).json(data);
+
   } catch (err) {
-    res.status(500).json({ error: 'failed to proxy genres', detail: err.message });
+    console.error('Error fetching genres:', err);
+    res.status(500).json({ error: 'Failed to fetch genres', detail: err.message });
   }
-};
+}

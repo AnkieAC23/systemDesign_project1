@@ -1,19 +1,17 @@
-const fetch = require('node-fetch');
-
-module.exports = async (req, res) => {
-  const token = process.env.TMDB_TOKEN || '';
+export default async function handler(req, res) {
   try {
-    const r = await fetch('https://api.themoviedb.org/3/configuration/countries', {
-      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` }
+    const token = process.env.TMDB_TOKEN;
+    const response = await fetch('https://api.themoviedb.org/3/configuration/countries', {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
     });
-    const json = await r.json();
-    res.setHeader('Content-Type', 'application/json');
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    if(req.query.debug === '1'){
-      return res.status(200).json({ proxiedStatus: r.status, proxiedOk: r.ok, sample: Array.isArray(json)? json.slice(0,6): json });
-    }
-    res.status(r.status || 200).send(JSON.stringify(json));
+
+    const data = await response.json();
+    res.status(response.status).json(data);
   } catch (err) {
-    res.status(500).json({ error: 'failed to proxy countries', detail: err.message });
+    console.error('Error fetching countries:', err);
+    res.status(500).json({ error: 'Failed to fetch countries', detail: err.message });
   }
-};
+}
