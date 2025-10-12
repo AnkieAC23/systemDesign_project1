@@ -1,10 +1,4 @@
-const options = {
-  method: 'GET',
-  headers: {
-    accept: 'application/json',
-    Authorization: 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJhNGFmY2JiNmMyYjcwNDc1NjkzZjA0NjdjODZjODA0NCIsIm5iZiI6MTc1NzYxMTIwMS42Mywic3ViIjoiNjhjMzA0YzFiNzBjODI1ODFiOWMxYjE5Iiwic2NvcGVzIjpbImFwaV9yZWFkIl0sInZlcnNpb24iOjF9.W-br9Zrp348sRs-O6ka5d4Hnhn-N_0Ok3CYEUriflC4'
-  }
-};
+const options = { method: 'GET', headers: { accept: 'application/json' } };
 
 // Elements
 const genreSelect = document.getElementById('genre');
@@ -38,7 +32,7 @@ function setStatus(msg){
 async function fetchGenres(){
   setStatus('Loading genres...');
   try{
-    const res = await fetch('https://api.themoviedb.org/3/genre/movie/list?language=en-US', options);
+    const res = await fetch('/api/genre/movie/list?language=en-US', options);
     const data = await res.json();
     populateGenres(data.genres || []);
     setStatus('');
@@ -125,8 +119,8 @@ function populateDecades(){
 
 async function fetchLanguages(){
   try{
-    const res = await fetch('https://api.themoviedb.org/3/configuration/languages', options);
-    const data = await res.json();
+  const res = await fetch('/api/configuration/languages', options);
+  const data = await res.json();
     populateLanguages(data || []);
   }catch(e){
     console.error('Failed to fetch languages', e);
@@ -170,8 +164,8 @@ function populateLanguages(list){
 
 async function fetchCountries(){
   try{
-    const res = await fetch('https://api.themoviedb.org/3/configuration/countries', options);
-    const data = await res.json();
+  const res = await fetch('/api/configuration/countries', options);
+  const data = await res.json();
     populateCountries(data || []);
   }catch(e){
     console.error('Failed to fetch countries', e);
@@ -261,16 +255,18 @@ function buildDiscoverUrl(page=1){
 async function fetchMovies(page=1){
   setStatus('Searching movies...');
   try{
-    const url = buildDiscoverUrl(page);
-    const res = await fetch(url, options);
+  // replace themoviedb direct fetch with our proxy discover endpoint
+  const base = '/api/discover/movie';
+  const url = `${base}?${new URLSearchParams(new URL(buildDiscoverUrl(page)).searchParams)}`;
+  const res = await fetch(url, options);
     const data = await res.json();
     // If a strict production-country filter is requested, double-check results
     const regionCode = regionSelect.value;
     if(regionCode && data && data.results && data.results.length>0){
       // check details for top results (limit to avoid many calls)
       const limit = Math.min(data.results.length, 20);
-      const checks = data.results.slice(0, limit).map(r =>
-        fetch(`https://api.themoviedb.org/3/movie/${r.id}`, options)
+        const checks = data.results.slice(0, limit).map(r =>
+        fetch(`/api/movie/${r.id}`, options)
           .then(resp => resp.json())
           .then(details => ({result: r, details}))
           .catch(() => null)
