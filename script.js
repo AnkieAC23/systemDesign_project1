@@ -16,6 +16,7 @@ const regionSelect = document.getElementById('region');
 const adultCheckbox = document.getElementById('adult');
 const applyBtn = document.getElementById('apply');
 const shuffleBtn = document.getElementById('shuffle');
+const resetBtn = document.getElementById('reset');
 const statusEl = document.getElementById('status');
 
 const movieCard = document.getElementById('movie');
@@ -25,6 +26,10 @@ const overviewEl = document.getElementById('overview');
 const metaEl = document.getElementById('meta');
 
 let lastResults = [];
+let filtersApplied = false;
+let shuffledPool = [];
+let poolIndex = 0;
+let lastShownId = null;
 
 function setStatus(msg){
   statusEl.textContent = msg || '';
@@ -44,8 +49,22 @@ async function fetchGenres(){
 }
 
 function populateGenres(genres){
-  // render genres as selectable chips/checkboxes
+  // render genres as selectable chips/checkboxes, with an 'Any' option at the start
   genresContainer.innerHTML = '';
+  // Any chip
+  const anyLabel = document.createElement('label');
+  anyLabel.className = 'genre-chip any-chip';
+  const anyInput = document.createElement('input');
+  anyInput.type = 'checkbox';
+  anyInput.value = '';
+  anyInput.name = 'genre-any';
+  anyInput.checked = true; // default
+  const anySpan = document.createElement('span');
+  anySpan.textContent = 'Any';
+  anyLabel.appendChild(anyInput);
+  anyLabel.appendChild(anySpan);
+  genresContainer.appendChild(anyLabel);
+
   genres.forEach(g => {
     const label = document.createElement('label');
     label.className = 'genre-chip';
@@ -59,6 +78,30 @@ function populateGenres(genres){
     label.appendChild(span);
     genresContainer.appendChild(label);
   });
+
+  // handle toggling: if Any is checked, uncheck others; if any other checked, uncheck Any
+  genresContainer.addEventListener('change', (e)=>{
+    const target = e.target;
+    if(!target) return;
+    if(target.name === 'genre-any'){
+      if(target.checked){
+        // uncheck all others
+        document.querySelectorAll('#genres input[name="genre"]').forEach(i=> i.checked = false);
+      }
+    }else if(target.name === 'genre'){
+      if(target.checked){
+        anyInput.checked = false;
+      }else{
+        // if none checked, re-check Any
+        const anyChecked = Array.from(document.querySelectorAll('#genres input[name="genre"]')).some(i=>i.checked);
+        if(!anyChecked) anyInput.checked = true;
+      }
+    }
+    // because user changed selection, mark filters not applied until they press Apply
+    filtersApplied = false;
+    setStatus('Changes ready — click Apply to enable Shuffle');
+  }, {passive:true});
+
   populateDecades();
 }
 
@@ -204,7 +247,13 @@ function buildDiscoverUrl(page=1){
   }
 
   if(languageSelect.value) params.set('with_original_language', languageSelect.value);
-  if(regionSelect.value) params.set('region', regionSelect.value);
+  if(regionSelect.value){
+    // Prefer stricter production-country filtering so results are produced in the selected country
+    // This uses TMDB's with_production_countries parameter (ISO 3166-1 code)
+    params.set('with_production_countries', regionSelect.value);
+    // Keep region as well to help constrain release information by country
+    params.set('region', regionSelect.value);
+  }
   params.set('include_adult', adultCheckbox.checked ? 'true' : 'false');
   return `${base}?${params.toString()}`;
 }
@@ -227,6 +276,16 @@ function pickRandomFromResults(results){
   if(!results || results.length===0) return null;
   const idx = Math.floor(Math.random()*results.length);
   return results[idx];
+}
+
+function shuffleArray(arr){
+  // Fisher-Yates
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
 
 function renderMovie(movie){
@@ -254,18 +313,39 @@ function renderMovie(movie){
 
 async function shuffleMovie(){
   setStatus('Shuffling...');
-  // If we have cached results, pick from them first. otherwise fetch page 1..5 randomly
+  // Use a shuffled pool to avoid immediate repeats
   if(lastResults && lastResults.length>0){
-    const movie = pickRandomFromResults(lastResults);
+    // ensure pool exists
+    if(!shuffledPool || shuffledPool.length === 0 || poolIndex >= shuffledPool.length){
+      shuffledPool = shuffleArray(lastResults);
+      poolIndex = 0;
+      // if first is same as lastShown, try to move it
+      if(shuffledPool.length > 1 && lastShownId && shuffledPool[0].id === lastShownId){
+        // swap first two
+        [shuffledPool[0], shuffledPool[1]] = [shuffledPool[1], shuffledPool[0]];
+      }
+    }
+
+    // pick next from pool
+    const movie = shuffledPool[poolIndex++];
+    lastShownId = movie && movie.id ? movie.id : lastShownId;
     renderMovie(movie);
     return;
   }
+
   // fetch a few pages to get variety
   const randomPage = Math.floor(Math.random()*5)+1; // 1-5
   const data = await fetchMovies(randomPage);
   if(data && data.results){
     lastResults = data.results;
-    const movie = pickRandomFromResults(data.results);
+    // build the pool and pick first non-repeating
+    shuffledPool = shuffleArray(lastResults);
+    poolIndex = 0;
+    if(shuffledPool.length > 1 && lastShownId && shuffledPool[0].id === lastShownId){
+      [shuffledPool[0], shuffledPool[1]] = [shuffledPool[1], shuffledPool[0]];
+    }
+    const movie = shuffledPool[poolIndex++];
+    lastShownId = movie && movie.id ? movie.id : lastShownId;
     renderMovie(movie);
   }else{
     renderMovie(null);
@@ -273,19 +353,53 @@ async function shuffleMovie(){
 }
 
 applyBtn.addEventListener('click', async ()=>{
-  // clear cache and fetch fresh
+  // mark filters applied and clear cached results
   lastResults = [];
-  await shuffleMovie();
+  filtersApplied = true;
+  setStatus('Filters applied. Click Shuffle to retrieve a movie.');
+});
+
+function resetFilters(){
+  // reset genres: check Any and uncheck others
+  const any = document.querySelector('#genres input[name="genre-any"]');
+  if(any) any.checked = true;
+  document.querySelectorAll('#genres input[name="genre"]').forEach(i=> i.checked = false);
+
+  // reset decade
+  if(decadeSelect) decadeSelect.value = '';
+
+  // reset language/region/adult
+  if(languageSelect) languageSelect.value = '';
+  if(regionSelect) regionSelect.value = '';
+  if(adultCheckbox) adultCheckbox.checked = false;
+
+  // clear state
+  lastResults = [];
+  shuffledPool = [];
+  poolIndex = 0;
+  filtersApplied = false;
+
+  // hide movie
+  movieCard.classList.add('hidden');
+  setStatus('Filters reset. Choose filters and click Apply, then Shuffle.');
+}
+
+resetBtn.addEventListener('click', ()=>{
+  resetFilters();
 });
 
 shuffleBtn.addEventListener('click', async ()=>{
+  if(!filtersApplied){
+    setStatus('Please apply filters first (click Apply) before shuffling.');
+    return;
+  }
   await shuffleMovie();
 });
 
 // initial load
 fetchGenres().then(()=>{
-  // automatically run one initial shuffle
-  shuffleMovie();
+  // DO NOT auto-shuffle: wait for user to apply filters and shuffle
+  setStatus('Choose filters and click Apply, then Shuffle to see a movie.');
 });
 
 // also load languages and countries
