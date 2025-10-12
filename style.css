@@ -1,16 +1,54 @@
 /* empty */
 :root{
-	--bg:#0f1724;
-	--card:#0b1220;
+	--bg:#03040a; /* dark blue-black base */
+	--card:#071627;
 	--muted:#94a3b8;
 	--accent:#466c9c;
 	--text:#e6eef6;
 }
 *{box-sizing:border-box}
+html, body{height:100%;}
 body{
 	font-family:Inter,Segoe UI,Roboto,Arial,Helvetica,sans-serif;
 	margin:0;
-	background:linear-gradient(180deg,#071027 0%, #0f1724 100%);
+	min-height:100vh;
+	background-color: #03040a; /* solid fallback for bottom area */
+	background-image: linear-gradient(180deg, #071025 0%, #03040a 100%); /* dark blue -> near-black */
+	background-repeat: no-repeat;
+	background-attachment: fixed;
+	color:var(--text);
+}
+.movie-card{display:flex;gap:14px;margin:28px auto 18px;background:#ffffff05;padding:18px 20px;border-radius:12px;align-items:flex-start;position:relative;max-width:900px;overflow:hidden}
+.movie-card::before{
+	content: '';
+	position: absolute;
+	/* make spotlight fill the card area and be clipped by overflow:hidden; extend more at top */
+	inset: -30% -10% -10% -10%; /* extend further upward for a higher hotspot */
+	background: radial-gradient(circle at 50% 20%, rgba(255,245,200,0.19) 0%, rgba(3,4,10,0) 50%);
+	filter: blur(48px);
+	z-index: 0;
+	pointer-events: none;
+	border-radius: inherit;
+}
+.meta .badge{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.04);padding:8px 10px 6px;border-radius:999px;font-size:13px;color:var(--muted);font-weight:600}
+/* empty */
+:root{
+	--bg:#03040a; /* dark blue-black base */
+	--card:#071627;
+	--muted:#94a3b8;
+	--accent:#466c9c;
+	--text:#e6eef6;
+}
+*{box-sizing:border-box}
+html, body{height:100%;}
+body{
+	font-family:Inter,Segoe UI,Roboto,Arial,Helvetica,sans-serif;
+	margin:0;
+	min-height:100vh;
+	background-color: #03040a; /* solid fallback for bottom area */
+	background-image: linear-gradient(180deg, #071025 0%, #03040a 100%); /* dark blue -> near-black */
+	background-repeat: no-repeat;
+	background-attachment: fixed;
 	color:var(--text);
 }
 .container{
@@ -100,11 +138,13 @@ button{background:#ffd666;color:#08121a; padding:8px 12px;border-radius:6px;bord
 button#reset{background:rgba(255,255,255,0.06);color:var(--text)}
 button#apply{background: #466c9c; color:#ffffff}
 select,input[type=number]{
-	padding:8px;
+	padding:6px 8px; /* slightly reduced padding */
 	border-radius:6px;
 	border:1px solid rgba(255,255,255,0.12);
 	background-color:var(--card);
 	color:var(--text);
+	font-size:13px; /* slightly smaller so options take less vertical space */
+	line-height:1.4;
 	-webkit-appearance:none;
 	appearance:none;
 	box-shadow:inset 0 1px 0 rgba(255,255,255,0.02);
@@ -113,7 +153,11 @@ select,input[type=number]{
 select option{
 	background:var(--card);
 	color:var(--text);
+	padding:6px 8px; /* helpful in browsers that respect option padding */
 }
+
+/* where supported, limit the visible height of native dropdown lists (user agent dependent) */
+select{max-height:320px}
 
 /* separator option styling - limited support in browsers, but include for those that respect it */
 select option.separator{
@@ -146,19 +190,87 @@ control-row.checkbox-row{align-items:center}
 button{background:#ffd666;color:#08121a; padding:8px 12px;border-radius:6px;border:none;cursor:pointer}
 button#reset{background:rgba(255,255,255,0.06);color:var(--text)}
 
+/* larger, themed checkbox for the "include adult" option */
+.checkbox-row{display:flex;align-items:center;gap:8px}
+.checkbox-row input#adult{
+	width:20px;
+	height:20px;
+	-webkit-appearance:checkbox;
+	appearance:checkbox;
+	accent-color: #466c9c; /* use the site's accent for the checkmark */
+	margin:0; /* spacing handled by container gap */
+}
+.checkbox-row label{margin:0;font-size:13px;color:var(--muted)}
+
 .shuffle-area{margin-top:12px;display:flex;justify-content:flex-end}
-.shuffle-area button#shuffle{background: linear-gradient(180deg,#d65a51,#b93f36); color:#ffffff; padding:12px 18px;border-radius:10px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,0.45)}
+.shuffle-area button#shuffle{background: linear-gradient(180deg,#d65a51,#b93f36); color:#ffffff; padding:12px 28px;border-radius:10px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,0.45); min-width:140px}
 
 /* explicit override for any shuffle buttons in other locations */
-button#shuffle{background: linear-gradient(180deg,#d65a51,#b93f36); color:#ffffff}
+button#shuffle{background: linear-gradient(180deg,#d65a51,#b93f36); color:#ffffff; padding:12px 28px; min-width:140px; border-radius:10px; font-weight:700}
 
-.movie-card{display:flex;gap:14px;margin-top:18px;background:var(--card);padding:14px;border-radius:10px;align-items:flex-start}
-.movie-card.hidden{display:none}
-.poster img{width:200px;border-radius:6px}
+.movie-card{display:flex;gap:14px;margin:28px auto 18px;background:#ffffff05;padding:18px 20px;border-radius:12px;align-items:flex-start;position:relative;max-width:900px}
+
+/* soft spotlight behind the movie card */
+.movie-card::before{
+	content:'';
+	position:absolute;
+	/* shift spotlight slightly to the right and down so it highlights the description area */
+	left:60%;
+	transform:translateX(-50%);
+	width:500px;
+	height:300px;
+	background: radial-gradient(circle at 65% 40%, rgba(255,245,200,0.16) 0%, rgba(3,4,10,0) 55%);
+	filter: blur(36px);
+	z-index:0;
+	pointer-events:none;
+}
+
+.movie-card > *{position:relative;z-index:1}
+.poster img{box-shadow: 0 18px 40px rgba(3,4,10,0.6);}
+
+/* meta badges for year and language */
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.meta .badge{display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.04);padding:6px 10px;border-radius:999px;font-size:13px;color:var(--muted);font-weight:600;line-height:1}
+/* language should match the year styling */
+.meta .badge.lang{background:rgba(255,255,255,0.03);color:var(--muted);opacity:1}
+.info p#overview{margin-top:28px}
+
+/* Final overrides to ensure the movie card uses the genre accent, the spotlight is centered & larger,
+	 and there's clear spacing between the description and the badges. */
+.movie-card{background:#ffffff05 !important}
+.movie-card::before{
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: -20px; /* moved higher so the hotspot sits above the title */
+	transform: translateX(-50%);
+	width: 920px; /* wider spotlight */
+	height: 560px; /* taller spotlight */
+	background: radial-gradient(circle at 50% 25%, rgba(255,245,200,0.19) 0%, rgba(3,4,10,0) 45%);
+	filter: blur(64px);
+	z-index: 0;
+	pointer-events: none;
+}
+.meta{margin-top:6px}
+.movie-card.hidden{
+	display: none !important;
+	visibility: hidden !important;
+	height: 0 !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	overflow: hidden !important;
+}
+.poster img{width:180px;border-radius:6px}
 .info{flex:1}
-.info h2{margin:0 0 8px}
-.info p{margin:6px 0;color:var(--muted)}
-.meta{font-size:13px;color:var(--muted)}
+.info{display:block}
+.info h2{margin:0;line-height:1.05;display:block}
+.info .header{display:grid;grid-template-columns: 1fr auto;gap:12px;align-items:center}
+.info p{margin:12px 0;color:var(--muted)}
+.meta{font-size:13px;color:var(--muted);margin:0}
+/* nudge badges down a touch on larger screens so they visually align with the title */
+.info .meta .badge{transform: translateY(3px)}
+/* ensure a clear gap between badges and the description */
+.info .meta{margin-bottom:20px}
 .status{margin-top:12px;color:var(--muted)}
 
 @media (max-width:640px){

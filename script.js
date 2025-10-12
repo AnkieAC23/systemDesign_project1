@@ -320,12 +320,39 @@ function renderMovie(movie){
     setStatus('No movie found');
     return;
   }
+  // basic text
   titleEl.textContent = movie.title || movie.name || 'Untitled';
   overviewEl.textContent = movie.overview || 'No description available.';
-  const meta = [];
-  if(movie.release_date) meta.push(movie.release_date.split('-')[0]);
-  if(movie.original_language) meta.push(movie.original_language.toUpperCase());
-  metaEl.textContent = meta.join(' • ');
+
+  // ensure .header wrapper exists so CSS grid can place title and badges side-by-side
+  const infoEl = movieCard.querySelector('.info');
+  let header = infoEl.querySelector('.header');
+  if(!header){
+    header = document.createElement('div');
+    header.className = 'header';
+    // insert header before the overview paragraph
+    infoEl.insertBefore(header, overviewEl);
+  }
+  // move the title and meta elements into the header (appendChild moves existing nodes)
+  header.appendChild(titleEl);
+  header.appendChild(metaEl);
+
+  // year and language shown as separate badges for clarity
+  metaEl.innerHTML = '';
+  if(movie.release_date){
+    const year = document.createElement('span');
+    year.className = 'badge';
+    year.textContent = movie.release_date.split('-')[0];
+    metaEl.appendChild(year);
+  }
+  if(movie.original_language){
+    const lang = document.createElement('span');
+    lang.className = 'badge lang';
+    lang.textContent = (movie.original_language||'').toUpperCase();
+    metaEl.appendChild(lang);
+  }
+
+  // poster handling
   if(movie.poster_path){
     posterImg.src = `https://image.tmdb.org/t/p/w500${movie.poster_path}`;
     posterImg.alt = movie.title + ' poster';
@@ -333,6 +360,7 @@ function renderMovie(movie){
     posterImg.src = '';
     posterImg.alt = 'No poster available';
   }
+
   movieCard.classList.remove('hidden');
   setStatus('');
 }
