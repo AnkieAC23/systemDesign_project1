@@ -3,7 +3,7 @@
 	--bg:#0f1724;
 	--card:#0b1220;
 	--muted:#94a3b8;
-	--accent:#06b6d4;
+	--accent:#466c9c;
 	--text:#e6eef6;
 }
 *{box-sizing:border-box}
@@ -18,28 +18,87 @@ body{
 	margin:28px auto;
 	padding:20px;
 }
-h1{margin:0 0 18px}
+.hero{display:flex;align-items:flex-start;justify-content:center;min-height:0;padding-top:0;position:relative;top:-20px}
+.container h1{margin:0 0 18px; display:flex; justify-content:center}
+.title{
+	display:block;
+	width:max-content;
+	margin:0 auto;
+	padding:22px 20px; /* slightly reduced to keep proportions when moving up */
+	border-radius:10px;
+	background: transparent;
+	color:#fff7e6;
+	font-size:1.6rem;
+	letter-spacing:1px;
+	text-align:center;
+	position:relative;
+	/* remove heavy outer shadow for a flatter vintage look */
+	box-shadow:none;
+	text-shadow:none;
+	overflow:hidden; /* keep bulb strips inside rounded corners */
+}
+
+/* movie-themed title decorations: clapper (left) and film-reel (right) */
+.title::before,
+.title::after{
+	content: '';
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	width: calc(100% - 24px); /* inset slightly from rounded corners */
+	height: 16px;
+	border-radius: 999px;
+}
+.title::before{
+	top:2px; /* nudge bulbs upward to match the higher placement */
+	/* circular warm bulbs inside the sign */
+	background-image: radial-gradient(circle, rgba(255,225,150,0.98) 50%, transparent 51%);
+	background-size:12px 12px; /* bigger round bulbs */
+	background-repeat: repeat-x;
+	opacity:0.8;
+}
+.title::after{
+	bottom:1px; /* nudge bulbs upward to match the higher placement */
+	background-image: radial-gradient(circle, rgba(255,225,150,0.9) 50%, transparent 51%);
+	background-size:12px 12px;
+	background-repeat: repeat-x;
+	opacity:0.8;
+}
 .controls{
 	display:flex;
-	flex-wrap:wrap;
-	gap:12px;
+	gap:18px;
 	background:rgba(255,255,255,0.02);
-	padding:12px;
-	border-radius:8px;
+	padding:14px;
+	border-radius:15px;
+	align-items:flex-start;
+	transform: translateY(-8px); /* move filters 3px higher */
 }
 .control-row{display:flex;flex-direction:column;min-width:140px}
-.genres-list{display:flex;flex-wrap:wrap;gap:6px;max-width:420px}
-.genre-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 8px;background:rgba(255,255,255,0.02);border-radius:999px;border:1px solid rgba(255,255,255,0.04);cursor:pointer}
+.genres-list{display:flex;flex-wrap:wrap;gap:4px;max-width:920px}
+/* make genre chips smaller to fit more per row */
+.genre-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;background:rgba(255,255,255,0.02);border-radius:999px;border:1px solid rgba(255,255,255,0.04);cursor:pointer;font-size:12px}
 .genre-chip input{margin:0}
-/* selected state */
-.genre-chip input:checked + span{font-weight:700;color:#022;background:transparent}
-.genre-chip input:checked{outline:2px solid rgba(6,182,212,0.25);}
+/* selected state: keep weight the same so chip doesn't shift */
+.genre-chip span{display:inline-block;padding:4px 8px;border-radius:999px;font-weight:600}
+.genre-chip input:checked + span{background:var(--accent);color:var(--text)}
 .genre-chip input{display:none}
-.genre-chip span{display:inline-block;padding:6px 10px;border-radius:999px}
-.genre-chip input:checked + span{background:var(--accent);color:#042}
 .any-chip span{font-weight:700}
 .any-chip input:checked + span{background:rgba(255,255,255,0.12);color:var(--text)}
 .control-row label{font-size:13px;color:var(--muted);margin-bottom:6px}
+
+/* improve control text contrast */
+.control-row select, .control-row input, .control-row label{color:var(--text)}
+
+.controls-left{flex:1}
+.buttons{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.buttons .left-buttons{display:flex;gap:8px}
+.buttons .right-buttons{display:flex}
+.right-buttons button{background:#ffd666;color:#08121a;padding:10px 18px;border-radius:10px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,0.45)}
+
+/* button refinements */
+button{background:#ffd666;color:#08121a; padding:8px 12px;border-radius:6px;border:none;cursor:pointer}
+button#reset{background:rgba(255,255,255,0.06);color:var(--text)}
+button#apply{background: #466c9c; color:#ffffff}
 select,input[type=number]{
 	padding:8px;
 	border-radius:6px;
@@ -67,13 +126,31 @@ select{line-height:1.8}
 
 select:focus, input[type=number]:focus{
 	outline: none;
-	border-color: rgba(6,182,212,0.95);
-	box-shadow: 0 0 0 3px rgba(6,182,212,0.08);
+	border-color: rgba(79,160,255,0.95);
+	box-shadow: 0 0 0 3px rgba(79,160,255,0.08);
 }
 .checkbox-row{flex-direction:row;align-items:center;gap:10px}
 .buttons{display:flex;gap:8px;align-items:flex-end}
-button{background:var(--accent);color:#022; padding:8px 12px;border-radius:6px;border:none;cursor:pointer}
-button#shuffle{background:#e2e8f0;color:#022}
+
+.other-controls{
+	display:grid;
+	grid-template-columns: repeat(3, minmax(140px, 1fr));
+	gap:12px;
+	margin-top:12px;
+	align-items:center;
+}
+
+.other-controls .buttons{ grid-column: 1 / -1; margin-top:8px }
+
+control-row.checkbox-row{align-items:center}
+button{background:#ffd666;color:#08121a; padding:8px 12px;border-radius:6px;border:none;cursor:pointer}
+button#reset{background:rgba(255,255,255,0.06);color:var(--text)}
+
+.shuffle-area{margin-top:12px;display:flex;justify-content:flex-end}
+.shuffle-area button#shuffle{background: linear-gradient(180deg,#d65a51,#b93f36); color:#ffffff; padding:12px 18px;border-radius:10px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,0.45)}
+
+/* explicit override for any shuffle buttons in other locations */
+button#shuffle{background: linear-gradient(180deg,#d65a51,#b93f36); color:#ffffff}
 
 .movie-card{display:flex;gap:14px;margin-top:18px;background:var(--card);padding:14px;border-radius:10px;align-items:flex-start}
 .movie-card.hidden{display:none}
@@ -87,5 +164,7 @@ button#shuffle{background:#e2e8f0;color:#022}
 @media (max-width:640px){
 	.movie-card{flex-direction:column;align-items:center}
 	.poster img{width:100%}
+  .other-controls{grid-template-columns:1fr}
+  .other-controls .buttons{grid-column:auto}
 }
 

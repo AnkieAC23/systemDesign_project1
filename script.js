@@ -264,6 +264,32 @@ async function fetchMovies(page=1){
     const url = buildDiscoverUrl(page);
     const res = await fetch(url, options);
     const data = await res.json();
+    // If a strict production-country filter is requested, double-check results
+    const regionCode = regionSelect.value;
+    if(regionCode && data && data.results && data.results.length>0){
+      // check details for top results (limit to avoid many calls)
+      const limit = Math.min(data.results.length, 20);
+      const checks = data.results.slice(0, limit).map(r =>
+        fetch(`https://api.themoviedb.org/3/movie/${r.id}`, options)
+          .then(resp => resp.json())
+          .then(details => ({result: r, details}))
+          .catch(() => null)
+      );
+      const checked = await Promise.all(checks);
+      const filtered = (checked || []).reduce((acc, item) => {
+        if(!item || !item.details) return acc;
+        const prod = item.details.production_countries || [];
+        const found = prod.some(p => (p.iso_3166_1||'').toUpperCase() === regionCode.toUpperCase());
+        if(found) acc.push(item.result);
+        return acc;
+      }, []);
+
+      if(filtered.length > 0){
+        // replace results with filtered ones (we only validated up to 'limit')
+        data.results = filtered;
+      }
+    }
+
     return data;
   }catch(e){
     console.error(e);

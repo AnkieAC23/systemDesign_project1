@@ -8,43 +8,49 @@
 	<link rel="stylesheet" href="style.css">
 </head>
 <body>
-	<main class="container">
-		<h1>Random Movie Generator</h1>
+		<main class="container">
+			<div class="hero">
+				<h1 class="title">Random Movie Generator</h1>
+			</div>
 
 		<section class="controls">
-			<div class="control-row" id="genre-row">
-				<label>Genres</label>
-				<div id="genres" class="genres-list"></div>
-			</div>
+			<div class="controls-left">
+				<div class="control-row" id="genre-row">
+					<label>Genres</label>
+					<div id="genres" class="genres-list"></div>
+				</div>
 
-			<div class="control-row">
-				<label for="decade">Release Decade</label>
-				<select id="decade"><option value="">Any</option></select>
-			</div>
+				<div class="other-controls">
+					<div class="control-row">
+						<label for="decade">Release Decade</label>
+						<select id="decade"><option value="">Any</option></select>
+					</div>
 
 					<div class="control-row">
 						<label for="language">Language</label>
-						<select id="language">
-							<option value="">Any</option>
-						</select>
+						<select id="language"><option value="">Any</option></select>
 					</div>
 
 					<div class="control-row">
 						<label for="region">Region</label>
-						<select id="region">
-							<option value="">Any</option>
-						</select>
+						<select id="region"><option value="">Any</option></select>
 					</div>
 
-			<div class="control-row checkbox-row">
-				<label for="adult">Include Adult</label>
-				<input id="adult" type="checkbox">
-			</div>
+					<div class="control-row checkbox-row">
+						<label for="adult">Include Adult</label>
+						<input id="adult" type="checkbox">
+					</div>
 
-			<div class="buttons">
-				<button id="apply">Apply Filters</button>
-				<button id="shuffle">Shuffle</button>
-				<button id="reset">Reset</button>
+					<div class="buttons">
+						<div class="left-buttons">
+							<button id="apply">Apply Filters</button>
+							<button id="reset">Reset</button>
+						</div>
+						<div class="right-buttons">
+							<button id="shuffle">Shuffle</button>
+						</div>
+					</div>
+				</div>
 			</div>
 		</section>
 
