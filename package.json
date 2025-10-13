@@ -1,16 +1,12 @@
 {
   "name": "systemdesign-project1",
-  "main": "server.js",
-  "scripts": {
-    "start": "node --env-file=.env server.js"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "version": "1.0.0",
   "type": "module",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "vercel dev"
+  },
   "dependencies": {
-    "express": "^5.1.0"
+    "node-fetch": "^2.6.7"
   }
 }
-
-
