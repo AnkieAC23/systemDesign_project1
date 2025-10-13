@@ -1,22 +1,9 @@
-import fetch from 'node-fetch';
-import dotenv from 'dotenv';
-dotenv.config();
-
 export default async function handler(req, res) {
   try {
-    const tmdbRes = await fetch(
-      'https://api.themoviedb.org/3/genre/movie/list?language=en-US',
-      {
-        headers: {
-          Authorization: `Bearer ${process.env.TMDB_API_TOKEN}`,
-          'Content-Type': 'application/json',
-        },
-      }
-    );
-    const data = await tmdbRes.json();
+    const resp = await fetch(`https://api.themoviedb.org/3/genre/movie/list?api_key=${process.env.TMDB_API_KEY}&language=en-US`);
+    const data = await resp.json();
     res.status(200).json(data);
   } catch (err) {
-    console.error(err);
     res.status(500).json({ error: 'Failed to fetch genres' });
   }
 }
