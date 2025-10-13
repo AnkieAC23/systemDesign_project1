@@ -13,7 +13,7 @@ if (!TOKEN) {
 }
 
 // Serve static files from public folder
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static('public'));
 
 // Helper to fetch TMDB endpoints
 function tmdbFetch(pathname, reqQuery = '') {
