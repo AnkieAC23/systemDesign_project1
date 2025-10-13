@@ -12,10 +12,13 @@ if(!TOKEN){
   console.warn('Warning: TMDB_TOKEN is not set. Proxy requests will fail until you add it to .env');
 }
 
-app.use(express.static(path.join(__dirname)));
+// Serve static files from /public
+app.use(express.static(path.join(__dirname, 'public')));
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public/index.html')));
 
-function tmdbFetch(pathname, reqQuery = ''){
-  const url = `${TMDB_BASE}${pathname}${reqQuery}`;
+// TMDB helper
+function tmdbFetch(pathname, queryString = '') {
+  const url = `${TMDB_BASE}${pathname}${queryString}`;
   return fetch(url, {
     headers: {
       Accept: 'application/json',
@@ -24,74 +27,72 @@ function tmdbFetch(pathname, reqQuery = ''){
   });
 }
 
+// Routes
+
 app.get('/api/genres', async (req, res) => {
-  try{
+  try {
     const r = await tmdbFetch('/genre/movie/list', '?language=en-US');
     const json = await r.json();
     res.json(json);
-  }catch(e){
-    res.status(500).json({error: 'failed to proxy genres'});
+  } catch(e) {
+    res.status(500).json({ error: 'Failed to proxy genres' });
   }
 });
 
 app.get('/api/languages', async (req, res) => {
-  try{
+  try {
     const r = await tmdbFetch('/configuration/languages');
     const json = await r.json();
     res.json(json);
-  }catch(e){
-    res.status(500).json({error: 'failed to proxy languages'});
+  } catch(e) {
+    res.status(500).json({ error: 'Failed to proxy languages' });
   }
 });
 
 app.get('/api/countries', async (req, res) => {
-  try{
+  try {
     const r = await tmdbFetch('/configuration/countries');
     const json = await r.json();
     res.json(json);
-  }catch(e){
-    res.status(500).json({error: 'failed to proxy countries'});
+  } catch(e) {
+    res.status(500).json({ error: 'Failed to proxy countries' });
   }
 });
 
-// generic discover proxy; forwards querystring as-is
+// Forward discover query
 app.get('/api/discover', async (req, res) => {
-  try{
-    const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
-    const r = await tmdbFetch('/discover/movie', qs);
+  try {
+    const qs = new URLSearchParams(req.query).toString();
+    const r = await tmdbFetch('/discover/movie', qs ? `?${qs}` : '');
     const json = await r.json();
     res.json(json);
-  }catch(e){
-    res.status(500).json({error: 'failed to proxy discover'});
+  } catch(e) {
+    res.status(500).json({ error: 'Failed to proxy discover' });
   }
 });
 
+// Movie details by id
 app.get('/api/movie/:id', async (req, res) => {
-  try{
+  try {
     const r = await tmdbFetch(`/movie/${req.params.id}`);
     const json = await r.json();
     res.json(json);
-  }catch(e){
-    res.status(500).json({error: 'failed to proxy movie details'});
+  } catch(e) {
+    res.status(500).json({ error: 'Failed to proxy movie details' });
+  }
+});
+
+// Test route
+app.get('/test', async (req, res) => {
+  try {
+    const r = await tmdbFetch('/genre/movie/list', '?language=en-US');
+    const json = await r.json();
+    res.json({ status: r.status, ok: r.ok, data: json });
+  } catch(e) {
+    res.status(500).json({ error: e.message });
   }
 });
 
 app.listen(PORT, () => {
-  console.log(`Proxy server listening on http://localhost:${PORT}`);
+  console.log(`Server running at http://localhost:${PORT}`);
 });
-
-app.get('/test', async (req, res) => {
-  try {
-    const r = await fetch('https://api.themoviedb.org/3/genre/movie/list?language=en-US', {
-      headers: {
-        Accept: 'application/json',
-        Authorization: `Bearer ${process.env.TMDB_TOKEN || ''}`
-      }
-    });
-    const json = await r.json();
-    res.json({status: r.status, ok: r.ok, data: json});
-  } catch(e) {
-    res.status(500).json({error: e.message});
-  }
-});
-
