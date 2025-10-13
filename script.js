@@ -32,15 +32,13 @@ function setStatus(msg) {
 // ------------------ FETCH & POPULATE ------------------
 
 async function fetchGenres() {
-  setStatus('Loading genres...');
   try {
     const res = await fetch('/api/genres', options);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     populateGenres(data.genres || []);
-    setStatus('');
   } catch (e) {
-    console.error(e);
-    setStatus('Failed to load genres');
+    console.error('Failed to fetch genres', e);
   }
 }
 
