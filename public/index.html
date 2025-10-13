@@ -2,39 +2,33 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Random Movie Generator</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <h1>Random Movie Generator</h1>
 
-  <section id="filters">
+  <div id="filters">
     <div id="genres"></div>
     <select id="decade"></select>
-    <select id="language">
-      <option value="">Any</option>
-    </select>
-    <select id="region">
-      <option value="">Any</option>
-    </select>
-    <label>
-      <input type="checkbox" id="adult"> Include Adult
-    </label>
-    <button id="apply">Apply</button>
-    <button id="shuffle">Shuffle</button>
-    <button id="reset">Reset</button>
-    <p id="status"></p>
-  </section>
+    <select id="language"></select>
+    <select id="region"></select>
+    <label><input type="checkbox" id="adult"> Include Adult</label>
+    <button id="apply">Apply Filters</button>
+    <button id="shuffle">Shuffle Movie</button>
+    <button id="reset">Reset Filters</button>
+  </div>
 
-  <section id="movie" class="hidden">
+  <div id="status"></div>
+
+  <div id="movie" class="hidden">
+    <img id="poster" src="" alt="">
     <div class="info">
       <h2 id="title"></h2>
       <div id="meta"></div>
       <p id="overview"></p>
     </div>
-    <img id="poster" alt="Movie Poster">
-  </section>
+  </div>
 
   <footer class="ack">
     <div class="ack-inner">
@@ -43,6 +37,6 @@
     </div>
   </footer>
 
-  <script src="script.js" type="module"></script>
+  <script type="module" src="script.js"></script>
 </body>
 </html>
