@@ -1,15 +1,18 @@
 import fetch from 'node-fetch';
+import dotenv from 'dotenv';
+dotenv.config();
 
 export default async function handler(req, res) {
-  const url = `https://api.themoviedb.org/3/discover/movie?${req.url.split('?')[1] || ''}`;
   try {
-    const response = await fetch(url, {
+    const query = req.url.split('?')[1] || '';
+    const url = `https://api.themoviedb.org/3/discover/movie?${query}`;
+    const tmdbRes = await fetch(url, {
       headers: {
-        Authorization: `Bearer ${process.env.TMDB_TOKEN}`,
-        Accept: 'application/json'
-      }
+        Authorization: `Bearer ${process.env.TMDB_API_TOKEN}`,
+        'Content-Type': 'application/json',
+      },
     });
-    const data = await response.json();
+    const data = await tmdbRes.json();
     res.status(200).json(data);
   } catch (err) {
     console.error(err);
