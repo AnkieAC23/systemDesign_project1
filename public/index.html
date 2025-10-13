@@ -1,79 +1,48 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Dynamic Data and Third-Party APIs</title>
-	<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Random Movie Generator</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-		<main class="container">
-			<div class="hero">
-				<h1 class="title">Random Movie Generator</h1>
-			</div>
+  <h1>Random Movie Generator</h1>
 
-		<section class="controls">
-			<div class="controls-left">
-				<div class="control-row" id="genre-row">
-					<label>Genres</label>
-					<div id="genres" class="genres-list"></div>
-				</div>
+  <section id="filters">
+    <div id="genres"></div>
+    <select id="decade"></select>
+    <select id="language">
+      <option value="">Any</option>
+    </select>
+    <select id="region">
+      <option value="">Any</option>
+    </select>
+    <label>
+      <input type="checkbox" id="adult"> Include Adult
+    </label>
+    <button id="apply">Apply</button>
+    <button id="shuffle">Shuffle</button>
+    <button id="reset">Reset</button>
+    <p id="status"></p>
+  </section>
 
-				<div class="other-controls">
-					<div class="control-row">
-						<label for="decade">Release Decade</label>
-						<select id="decade"><option value="">Any</option></select>
-					</div>
+  <section id="movie" class="hidden">
+    <div class="info">
+      <h2 id="title"></h2>
+      <div id="meta"></div>
+      <p id="overview"></p>
+    </div>
+    <img id="poster" alt="Movie Poster">
+  </section>
 
-					<div class="control-row">
-						<label for="language">Language</label>
-						<select id="language"><option value="">Any</option></select>
-					</div>
+  <footer class="ack">
+    <div class="ack-inner">
+      <img src="tmdb.svg" alt="TMDB logo" class="tmdb-logo">
+      <p class="ack-text">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+    </div>
+  </footer>
 
-					<div class="control-row">
-						<label for="region">Region</label>
-						<select id="region"><option value="">Any</option></select>
-					</div>
-
-					<div class="control-row checkbox-row">
-						<label for="adult">Include Adult</label>
-						<input id="adult" type="checkbox">
-					</div>
-
-					<div class="buttons">
-						<div class="left-buttons">
-							<button id="apply">Apply Filters</button>
-							<button id="reset">Reset</button>
-						</div>
-						<div class="right-buttons">
-							<button id="shuffle">Shuffle</button>
-						</div>
-					</div>
-				</div>
-			</div>
-		</section>
-
-		<p id="status" class="status"></p>
-
-		<section id="movie" class="movie-card hidden">
-			<div class="poster"><img id="poster" alt="poster"></div>
-			<div class="info">
-				<h2 id="title"></h2>
-				<p id="overview"></p>
-				<p class="meta" id="meta"></p>
-			</div>
-		</section>
-
-		<footer class="ack">
-			<div class="ack-inner">
-				<img src="tmdb.svg" alt="TMDB logo" class="tmdb-logo">
-				<p class="ack-text">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
-			</div>
-		</footer>
-
-	</main>
-
-	<script src="script.js"></script>
+  <script src="script.js" type="module"></script>
 </body>
 </html>
