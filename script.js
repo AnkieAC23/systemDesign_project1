@@ -107,8 +107,8 @@ async function fetchLanguages() {
   try {
     const res = await fetch('/api/languages', options);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    populateLanguages(data.languages || []);
+    const data = await res.json();          // TMDB returns an array
+    populateLanguages(data);                // pass directly
   } catch (e) {
     console.error('Failed to fetch languages', e);
   }
@@ -141,8 +141,8 @@ async function fetchCountries() {
   try {
     const res = await fetch('/api/countries', options);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    populateCountries(data.countries || []);
+    const data = await res.json();          // TMDB returns an array
+    populateCountries(data);                // pass directly
   } catch (e) {
     console.error('Failed to fetch countries', e);
   }
@@ -196,12 +196,13 @@ function buildDiscoverUrl(page=1) {
 
 async function fetchMovies() {
   try {
-    const res = await fetch('/api/movies', options);
+    const res = await fetch(buildDiscoverUrl(), options);  // /api/discover?...
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    populateMovies(data.movies || []);
+    return data.results || [];        // TMDB returns { results: [...] }
   } catch (e) {
     console.error('Failed to fetch movies', e);
+    return [];
   }
 }
 
