@@ -1,21 +1,20 @@
-export default async function handler(req, res) {
-  try {
-    const token = process.env.TMDB_TOKEN;
-    if (!token) {
-      return res.status(500).json({ error: 'Missing TMDB_TOKEN' });
-    }
+import fetch from 'node-fetch';
 
+export default async function handler(req, res) {
+  const token = process.env.TMDB_TOKEN;
+  if (!token) return res.status(500).json({ error: 'TMDB token not set' });
+
+  try {
     const r = await fetch('https://api.themoviedb.org/3/genre/movie/list?language=en-US', {
       headers: {
-        accept: 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`
+      }
     });
-
-    const data = await r.json();
-    res.status(r.status).json(data);
+    const json = await r.json();
+    res.status(200).json(json);
   } catch (err) {
-    console.error('Error fetching genres:', err);
+    console.error(err);
     res.status(500).json({ error: 'Failed to fetch genres', detail: err.message });
   }
 }

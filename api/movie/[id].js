@@ -1,18 +1,16 @@
+import fetch from 'node-fetch';
+const TMDB_TOKEN = process.env.TMDB_TOKEN;
+const TMDB_BASE = 'https://api.themoviedb.org/3';
+
 export default async function handler(req, res) {
   const { id } = req.query;
   try {
-    const token = process.env.TMDB_TOKEN;
-    const r = await fetch(`https://api.themoviedb.org/3/movie/${id}`, {
-      headers: {
-        accept: 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
+    const r = await fetch(`${TMDB_BASE}/movie/${id}`, {
+      headers: { Accept: 'application/json', Authorization: `Bearer ${TMDB_TOKEN}` },
     });
-
-    const data = await r.json();
-    res.status(r.status).json(data);
+    const json = await r.json();
+    res.status(200).json(json);
   } catch (err) {
-    console.error('Error fetching movie:', err);
-    res.status(500).json({ error: 'Failed to fetch movie', detail: err.message });
+    res.status(500).json({ error: 'Failed to fetch movie details', detail: err.message });
   }
 }

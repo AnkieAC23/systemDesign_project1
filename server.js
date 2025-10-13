@@ -79,3 +79,19 @@ app.get('/api/movie/:id', async (req, res) => {
 app.listen(PORT, () => {
   console.log(`Proxy server listening on http://localhost:${PORT}`);
 });
+
+app.get('/test', async (req, res) => {
+  try {
+    const r = await fetch('https://api.themoviedb.org/3/genre/movie/list?language=en-US', {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${process.env.TMDB_TOKEN || ''}`
+      }
+    });
+    const json = await r.json();
+    res.json({status: r.status, ok: r.ok, data: json});
+  } catch(e) {
+    res.status(500).json({error: e.message});
+  }
+});
+

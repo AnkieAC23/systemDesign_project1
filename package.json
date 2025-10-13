@@ -1,10 +1,8 @@
 {
   "name": "systemdesign-project1",
   "version": "1.0.0",
-  "description": "Random Movie Generator with TMDB proxy",
   "scripts": {
     "dev": "vercel dev",
-    "build": "echo 'Nothing to build'",
     "start": "vercel dev"
   },
   "dependencies": {

@@ -1,17 +1,15 @@
+import fetch from 'node-fetch';
+const TMDB_TOKEN = process.env.TMDB_TOKEN;
+const TMDB_BASE = 'https://api.themoviedb.org/3';
+
 export default async function handler(req, res) {
   try {
-    const token = process.env.TMDB_TOKEN;
-    const r = await fetch('https://api.themoviedb.org/3/configuration/countries', {
-      headers: {
-        accept: 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
+    const r = await fetch(`${TMDB_BASE}/configuration/countries`, {
+      headers: { Accept: 'application/json', Authorization: `Bearer ${TMDB_TOKEN}` },
     });
-
-    const data = await r.json();
-    res.status(r.status).json(data);
+    const json = await r.json();
+    res.status(200).json(json);
   } catch (err) {
-    console.error('Error fetching countries:', err);
     res.status(500).json({ error: 'Failed to fetch countries', detail: err.message });
   }
 }
