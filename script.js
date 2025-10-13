@@ -255,21 +255,21 @@ async function shuffleMovie(){
     return;
   }
 
-  const randomPage = Math.floor(Math.random()*5)+1;
-  const data = await fetchMovies(randomPage);
-  if(data && data.results){
-    lastResults = data.results;
-    shuffledPool = shuffleArray(lastResults);
-    poolIndex=0;
-    if(shuffledPool.length>1 && lastShownId===shuffledPool[0].id){
-      [shuffledPool[0],shuffledPool[1]]=[shuffledPool[1],shuffledPool[0]];
-    }
-    const movie = shuffledPool[poolIndex++];
-    lastShownId = movie.id;
-    renderMovie(movie);
-  } else {
-    renderMovie(null);
+ const randomPage = Math.floor(Math.random() * 5) + 1;
+const results = await fetchMovies(randomPage);  // results already array
+if (results && results.length) {
+  lastResults = results;
+  shuffledPool = shuffleArray(lastResults);
+  poolIndex = 0;
+  if (shuffledPool.length > 1 && lastShownId === shuffledPool[0].id) {
+    [shuffledPool[0], shuffledPool[1]] = [shuffledPool[1], shuffledPool[0]];
   }
+  const movie = shuffledPool[poolIndex++];
+  lastShownId = movie.id;
+  renderMovie(movie);
+} else {
+  renderMovie(null);
+}
 }
 
 // ------------------ BUTTONS ------------------
