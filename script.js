@@ -34,7 +34,7 @@ function setStatus(msg) {
 async function fetchGenres() {
   setStatus('Loading genres...');
   try {
-    const res = await fetch('api/genres', options);
+    const res = await fetch('/api/genres', options);
     const data = await res.json();
     populateGenres(data.genres || []);
     setStatus('');
@@ -107,7 +107,7 @@ function populateDecades() {
 
 async function fetchLanguages() {
   try {
-    const res = await fetch('api/languages', options);
+    const res = await fetch('/api/languages', options);
     const data = await res.json();
     populateLanguages(data || []);
   } catch(e) { console.error(e); }
@@ -138,7 +138,7 @@ function populateLanguages(list) {
 
 async function fetchCountries() {
   try {
-    const res = await fetch('api/countries', options);
+    const res = await fetch('/api/countries', options);
     const data = await res.json();
     populateCountries(data || []);
   } catch(e) { console.error(e); }
