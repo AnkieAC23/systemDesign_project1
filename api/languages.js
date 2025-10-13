@@ -1,15 +1,17 @@
 import fetch from 'node-fetch';
-const TMDB_TOKEN = process.env.TMDB_TOKEN;
-const TMDB_BASE = 'https://api.themoviedb.org/3';
 
 export default async function handler(req, res) {
   try {
-    const r = await fetch(`${TMDB_BASE}/configuration/languages`, {
-      headers: { Accept: 'application/json', Authorization: `Bearer ${TMDB_TOKEN}` },
+    const response = await fetch('https://api.themoviedb.org/3/configuration/languages', {
+      headers: {
+        Authorization: `Bearer ${process.env.TMDB_TOKEN}`,
+        Accept: 'application/json'
+      }
     });
-    const json = await r.json();
-    res.status(200).json(json);
+    const data = await response.json();
+    res.status(200).json(data);
   } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch languages', detail: err.message });
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch languages' });
   }
 }
