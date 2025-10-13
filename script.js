@@ -106,9 +106,12 @@ function populateDecades() {
 async function fetchLanguages() {
   try {
     const res = await fetch('/api/languages', options);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    populateLanguages(data || []);
-  } catch(e) { console.error(e); }
+    populateLanguages(data.languages || []);
+  } catch (e) {
+    console.error('Failed to fetch languages', e);
+  }
 }
 
 function populateLanguages(list) {
@@ -137,9 +140,12 @@ function populateLanguages(list) {
 async function fetchCountries() {
   try {
     const res = await fetch('/api/countries', options);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    populateCountries(data || []);
-  } catch(e) { console.error(e); }
+    populateCountries(data.countries || []);
+  } catch (e) {
+    console.error('Failed to fetch countries', e);
+  }
 }
 
 function populateCountries(list) {
@@ -188,16 +194,14 @@ function buildDiscoverUrl(page=1) {
   return `/api/discover?${params.toString()}`;
 }
 
-async function fetchMovies(page=1) {
-  setStatus('Searching movies...');
+async function fetchMovies() {
   try {
-    const res = await fetch(buildDiscoverUrl(page), options);
+    const res = await fetch('/api/movies', options);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    return data;
-  } catch(e) {
-    console.error(e);
-    setStatus('Failed to fetch movies');
-    return null;
+    populateMovies(data.movies || []);
+  } catch (e) {
+    console.error('Failed to fetch movies', e);
   }
 }
 
