@@ -1,10 +1,18 @@
 export default async function handler(req, res) {
+  const token = process.env.TMDB_TOKEN;
   try {
-    const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
-    const resp = await fetch(`https://api.themoviedb.org/3/discover/movie${query}&api_key=${process.env.TMDB_API_KEY}`);
+    // rebuild query using URLSearchParams to avoid malformed qs
+    const incoming = new URL(req.url, `http://localhost`);
+    const qs = incoming.search ? incoming.search : '';
+    const url = `https://api.themoviedb.org/3/discover/movie${qs}`;
+    const resp = await fetch(url, { headers: { Accept: 'application/json', Authorization: `Bearer ${token || ''}` } });
+    if(!resp.ok){
+      const text = await resp.text();
+      return res.status(resp.status).json({ error: 'TMDB error', status: resp.status, body: text });
+    }
     const data = await resp.json();
     res.status(200).json(data);
-  } catch {
-    res.status(500).json({ error: 'Failed to fetch discover results' });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch discover results', detail: err.message });
   }
 }
