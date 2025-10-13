@@ -1,16 +1,14 @@
 export default async function handler(req, res) {
-  const token = process.env.TMDB_TOKEN;
   try {
     const resp = await fetch('https://api.themoviedb.org/3/configuration/languages', {
-      headers: { Accept: 'application/json', Authorization: `Bearer ${token || ''}` }
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${process.env.TMDB_TOKEN}`
+      }
     });
-    if(!resp.ok){
-      const text = await resp.text();
-      return res.status(resp.status).json({ error: 'TMDB error', status: resp.status, body: text });
-    }
     const data = await resp.json();
     res.status(200).json(data);
   } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch languages', detail: err.message });
+    res.status(500).json({ error: 'Failed to fetch languages', details: err.message });
   }
 }
