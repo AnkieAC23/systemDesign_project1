@@ -1,23 +1,9 @@
 export default async function handler(req, res) {
   try {
-    const response = await fetch(
-      `https://api.themoviedb.org/3/genre/movie/list?language=en-US`,
-      {
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${process.env.TMDB_TOKEN}`
-        }
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`TMDB responded with ${response.status}`);
-    }
-
-    const data = await response.json();
+    const resp = await fetch(`https://api.themoviedb.org/3/genre/movie/list?api_key=${process.env.TMDB_API_KEY}&language=en-US`);
+    const data = await resp.json();
     res.status(200).json(data);
   } catch (err) {
-    console.error('Error fetching genres:', err);
-    res.status(500).json({ error: 'Failed to fetch genres' });
+    res.status(500).json({ error: 'Failed to fetch genres', details: err.message });
   }
 }
