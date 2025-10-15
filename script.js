@@ -1,4 +1,6 @@
-// client-side fetch options — no Authorization needed, proxy handles it
+// All code generated with the help of Copilot and ChatGPT, with minor modifications by Ankie Chen.
+
+//Fetch request config
 const options = { method: 'GET', headers: { accept: 'application/json' } };
 
 // Elements
@@ -45,7 +47,7 @@ async function fetchGenres() {
 function populateGenres(genres) {
   genreContainer.innerHTML = '';
 
-  // "Any" chip
+  // "Any" checkbox element
   const anyLabel = document.createElement('label');
   anyLabel.className = 'genre-chip any-chip';
   const anyInput = document.createElement('input');
@@ -107,8 +109,8 @@ async function fetchLanguages() {
   try {
     const res = await fetch('/api/languages', options);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();          // TMDB returns an array
-    populateLanguages(data);                // pass directly
+    const data = await res.json();        
+    populateLanguages(data);                
   } catch (e) {
     console.error('Failed to fetch languages', e);
   }
@@ -141,8 +143,8 @@ async function fetchCountries() {
   try {
     const res = await fetch('/api/countries', options);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();          // TMDB returns an array
-    populateCountries(data);                // pass directly
+    const data = await res.json();         
+    populateCountries(data);
   } catch (e) {
     console.error('Failed to fetch countries', e);
   }
@@ -196,10 +198,10 @@ function buildDiscoverUrl(page=1) {
 
 async function fetchMovies() {
   try {
-    const res = await fetch(buildDiscoverUrl(), options);  // /api/discover?...
+    const res = await fetch(buildDiscoverUrl(), options);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    return data.results || [];        // TMDB returns { results: [...] }
+    return data.results || [];
   } catch (e) {
     console.error('Failed to fetch movies', e);
     return [];
@@ -256,7 +258,7 @@ async function shuffleMovie(){
   }
 
  const randomPage = Math.floor(Math.random() * 5) + 1;
-const results = await fetchMovies(randomPage);  // results already array
+const results = await fetchMovies(randomPage);
 if (results && results.length) {
   lastResults = results;
   shuffledPool = shuffleArray(lastResults);
@@ -305,3 +307,5 @@ shuffleBtn.addEventListener('click', async ()=>{
 fetchGenres().then(()=> setStatus('Choose filters, Apply, then Shuffle'));
 fetchLanguages();
 fetchCountries();
+
+// All code generated with the help of Copilot and ChatGPT, with minor modifications by Ankie Chen.
